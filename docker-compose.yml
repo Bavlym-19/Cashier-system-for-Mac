@@ -1,0 +1,19 @@
+# التشغيل:  docker compose up -d --build
+# غيّر pos.example.com في Caddyfile لدومين بتاعك (لازم يشاور على السيرفر)
+services:
+  pos:
+    build: .
+    restart: unless-stopped
+    volumes:
+      - pos-data:/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    depends_on: [pos]
+volumes:
+  pos-data:
+  caddy-data:

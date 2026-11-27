@@ -1,0 +1,4 @@
+pos.example.com {
+	encode gzip
+	reverse_proxy pos:3000
+}

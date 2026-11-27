@@ -1,0 +1,30 @@
+# النشر على Fly.io:  fly launch --no-deploy --copy-config  ثم  fly volumes create pos_data --size 1  ثم  fly deploy
+app = "pos-server-CHANGEME"   # لازم اسم فريد، غيّره
+primary_region = "fra"        # فرانكفورت (الأقرب لمصر)
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  DATA_DIR = "/data"
+  PORT = "3000"
+  HOST = "0.0.0.0"
+  TRUST_PROXY = "1"
+  COOKIE_SECURE = "1"
+
+[mounts]
+  source = "pos_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 3000
+  force_https = true
+  auto_stop_machines = "off"     # ما ينامش
+  auto_start_machines = true
+  min_machines_running = 1       # جهاز واحد فقط (SQLite)
+
+  [[http_service.checks]]
+    method = "GET"
+    path = "/api/health"
+    interval = "30s"
+    timeout = "5s"
